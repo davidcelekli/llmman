@@ -1204,9 +1204,8 @@ fn sandbox_state(name: &str) -> anyhow::Result<Vec<sandbox::State>> {
         "gemini" => vec![Dir(home.join(".gemini"))],
         "agy" => vec![Dir(agy::agy_settings_dir()?)],
         "hermes" => vec![Dir(hermes::hermes_home()?)],
-        // `openclaw::launch_openclaw` takes the legacy config as onboarded too.
-        "openclaw" => std::iter::once(home.join(".openclaw"))
-            .chain(Some(home.join(".clawdbot")).filter(|d| d.is_dir()))
+        "openclaw" => openclaw::state_dirs(|key| std::env::var(key).ok(), &home)
+            .into_iter()
             .map(Dir)
             .collect(),
         "qwen" => vec![Dir(qwen::qwen_home()?)],

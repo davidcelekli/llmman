@@ -112,7 +112,7 @@ async fn model_rows(
             let mut entry = serde_json::json!({
                 "id": img.reference,
                 "object": "model",
-                "created": 0,
+                "created": img.modified_secs().unwrap_or(0),
                 "owned_by": "llmman",
                 // status field consumed by the web UI to track loaded/unloaded state
                 "status": { "value": if serving.is_some() { "loaded" } else { "unloaded" } },
@@ -124,7 +124,9 @@ async fn model_rows(
             if let Some(trained) = facts.context_length() {
                 entry["meta"] = serde_json::json!({ "n_ctx_train": trained });
                 if serving.is_none() && !user_sizes_slots {
-                    if let Some(n_ctx) = facts.starting_context_window(state, gguf_engine) {
+                    if let Some(n_ctx) =
+                        facts.starting_context_window(state, gguf_engine, &img.digest, img.size)
+                    {
                         entry["meta"]["n_ctx"] = n_ctx.into();
                     }
                 }
